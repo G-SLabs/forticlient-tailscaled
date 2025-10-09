@@ -1,0 +1,22 @@
+name: forticlient-tailscaled
+services:
+  forti-vpn:
+    image: forticlient-tailscaled:0.1
+    container_name: forti-vpn
+    hostname: forti-vpn
+    build: .
+    environment:
+      - VPN_HOST=vpn.company.com
+      - VPN_PORT=443
+      - VPN_USER=user.name
+      - VPN_PWD=SuperStrongPassword
+      - VPN_CERT= # this is optional, if you get an error about certificate you should add your server certificate's sha256 fingerprint here
+      - TS_ROUTES=10.10.10.10/32 # example route, change it to your needs or no one if you don't need it
+      - TS_AUTHKEY=tskey-auth-supersecretkeyfromtailscale
+      - TS_EXTRA_FLAGS=--advertise-exit-node --reset # pls dont bash inject yourself
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/ppp
